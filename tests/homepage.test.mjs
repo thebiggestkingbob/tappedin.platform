@@ -10,9 +10,9 @@ function render(view='profile'){
 }
 test('homepage renders required positioning, signup links and an existing showcase anchor',()=>{
  const html=render();
- for(const text of ['THE PEOPLE','BEHIND','THE WORK.','YOUR WORK. YOUR PEOPLE. YOUR NEXT MOVE.','MORE THAN A PROFILE.','GET CREDITED.','BUILD YOUR SUPPORT.','NOW GET TAPPED IN.'])assert.ok(html.includes(text),text);
+ for(const text of ['WHO WORKED','ON THAT?','Add my first project','Explore the work','YOUR WORK. YOUR PEOPLE. YOUR NEXT MOVE.','MORE THAN A PROFILE.','GET CREDITED.','BUILD YOUR SUPPORT.','NOW GET TAPPED IN.'])assert.ok(html.includes(text),text);
  assert.ok(html.includes('href="/signup"'));assert.ok(html.includes('href="/signup?kind=fan"'));
- assert.ok(html.includes('href="#platform"'));assert.ok(html.includes('id="platform"'));assert.ok(html.includes('id="who-for"'));
+ assert.ok(html.includes('href="/feed"'));assert.ok(html.includes('id="platform"'));assert.ok(html.includes('id="who-for"'));
  assert.ok(!html.includes('/demo'));assert.ok(!/exclusive|subscription|guaranteed|R\d|pricing/i.test(html));
 });
 test('every product view has a labelled tab and a valid panel linked to its real feature',()=>{
@@ -29,8 +29,8 @@ test('all desktop and mobile screenshot assets exist and stay within a small pag
 });
 test('public preview rendering makes no API requests and assigns no account/member state',()=>{
  assert.ok(!/\b(fetch|api|applyBootstrap|demoMode|sessionCookies)\s*\(/.test(source));
- assert.ok(!/\b(account|state|route|view)\s*=/.test(source));
- const html=render();assert.ok(html.includes('loading="lazy"'));assert.ok(html.includes('fetchpriority="high"'));assert.ok(html.includes('width="662" height="680"'));
+ assert.ok(!/\b(account|state|route|view)\s*=(?!=)/.test(source));
+ const html=render();assert.ok(html.includes('loading="lazy"'));assert.ok(html.includes('fetchpriority="high"'));assert.ok(html.includes('width="710" height="760"'));
 });
 
 test('current preview captures are high-resolution lossless images with accurate reserved dimensions',()=>{
@@ -39,4 +39,13 @@ test('current preview captures are high-resolution lossless images with accurate
  for(const [name,size] of Object.entries(dims)){const bytes=fs.readFileSync(new URL('../public/homepage/'+name+'.webp',import.meta.url));assert.equal(bytes.toString('ascii',12,16),'VP8L');const bits=bytes.readUInt32LE(21);assert.equal(size.width,1+(bits&0x3fff));assert.equal(size.height,1+((bits>>>14)&0x3fff));assert.ok(size.width>=(name.includes('-mobile')?700:1400));}
  const c=vm.createContext({homeAssetDimensions:dims,siteTop:()=>'',icon:()=>'',renderLanding:()=>''});vm.runInContext(source,c);
  const html=vm.runInContext('homeImage("profile","Profile",760,740)',c);assert.ok(html.includes('width="'+dims.profile.width+'" height="'+dims.profile.height+'"'));assert.ok(html.includes('width="'+dims['profile-mobile'].width+'" height="'+dims['profile-mobile'].height+'"'));
+});
+
+test('featured work exposes a real source and the credited person on a populated homepage',()=>{
+ const context=vm.createContext({renderLanding:()=>'',state:{posts:[{id:'work-1',by:'owner',type:'work',title:'A shoot',credits:[{id:'crew',role:'Camera'}]}]},person:()=>({id:'crew',name:'Studio'}),esc:String});
+ vm.runInContext(source,context);
+ const html=vm.runInContext('featuredPublicWork()',context);
+ assert.ok(html.includes('href="/post/work-1"'));
+ assert.ok(html.includes('Camera · Studio'));
+ assert.ok(html.includes("openProfile('crew')"));
 });

@@ -1,6 +1,6 @@
 // Public presentation only. Assets are captures of existing views with fictional local data.
 const homeProductViews={
- profile:{label:'Profile',title:'Show your work.',copy:'Build a professional profile that puts your skills, projects and experience in front of the right people.',detail:'Your roles. Your original work. Your confirmed credits.',image:'profile',width:760,height:740,alt:'Example professional profile showing roles, work history and a credited live session.',href:'/signup',action:'Build your profile'},
+ profile:{label:'Profile',title:'Show your work.',copy:'Build a professional profile that puts your skills, projects and experience in front of the right people.',detail:'Your roles. Your original work. Your confirmed credits.',image:'profile',width:760,height:740,alt:'Example professional profile showing roles, work history and a credited live session.',href:'/signup',action:'Build my profile'},
  discover:{label:'Discover',title:'Find your people.',copy:'Discover talent, creatives, professionals and businesses across the industry. Find the right people for your next project.',detail:'Search by role, location, work type and category.',image:'discover',width:850,height:720,alt:'TAPPED IN Discover with role and location filters and example member cards.',href:'/feed#discover',action:'Discover the industry'},
  workspace:{label:'Workspace',title:'Handle business.',copy:'Keep your projects, bookings, files and collaborations organised in one workspace.',detail:'Tasks, documents, assets and team messages. Together.',image:'workspace',width:662,height:680,alt:'Example Office project with an itemized budget, assigned items, recorded income and spending.',href:'/signup',action:'Make room for your next project'},
  opportunities:{label:'Opportunities',title:'Make moves.',copy:'Find briefs, gigs and collaborations. Apply for a role, invite the right people and build the team for what comes next.',detail:'Opportunities connect to real people. Project invitations bring them into the work.',image:'team',width:850,height:600,alt:'Example project team showing its owner, an accepted collaborator and workspace tabs for meetings and budgets.',href:'/feed#opportunities',action:'Explore opportunities'}
@@ -13,13 +13,22 @@ function homeImage(name,alt,width,height,{eager=false,className=''}={}){
  const mobile=captureSizes[name+'-mobile']?[captureSizes[name+'-mobile'].width,captureSizes[name+'-mobile'].height]:mobileSizes[name];
  return mobile?`<picture><source media="(max-width: 780px)" srcset="/homepage/${name}-mobile.webp" width="${mobile[0]}" height="${mobile[1]}">${image}</picture>`:image;
 }
+function featuredPublicWork() {
+ if (typeof state==='undefined') return '';
+ const eligible=state.posts.filter(work=>work.type==='work' && work.credits?.some(c=>c.id));
+ const work=eligible.find(w=>/gerr[ ,]+ten/i.test(w.title))||eligible[0];
+ if (!work) return '';
+ const credit=work.credits.find(c=>c.id && c.id!==work.by && person(c.id))||work.credits.find(c=>c.id && person(c.id));
+ const contributor=credit&&person(credit.id);
+ return `<div class="featured-work"><h3><a href="/post/${encodeURIComponent(work.id)}">${esc(work.title)}</a></h3>${contributor?`<button class="text-btn" onclick="openProfile('${contributor.id}')">${esc(credit.role)} · ${esc(contributor.name)}</button>`:''}</div>`;
+}
 function homeProductPanel(key){const p=homeProductViews[key];return `<div class="home-feature-copy"><div class="eyebrow">${p.label.toUpperCase()} / TAPPED IN</div><h3>${p.title}</h3><p>${p.copy}</p><p class="home-detail">${p.detail}</p><a class="text-btn" href="${p.href}">${p.action}</a></div><figure class="home-screen">${homeImage(p.image,p.alt,p.width,p.height)}<figcaption>Actual ${p.label.toLowerCase()==='opportunities'?'project team':p.label.toLowerCase()} interface · illustrative sample content</figcaption></figure>`}
 function setHomeProductView(key,focus=false){if(!homeProductViews[key])return;homeProductView=key;const panel=document.getElementById('home-product-panel');if(!panel)return;panel.innerHTML=homeProductPanel(key);panel.setAttribute('aria-labelledby','home-tab-'+key);document.querySelectorAll('.home-product-tabs [role="tab"]').forEach(t=>{const selected=t.id==='home-tab-'+key;t.setAttribute('aria-selected',String(selected));t.tabIndex=selected?0:-1});if(focus)document.getElementById('home-tab-'+key).focus()}
 function homeProductKey(event){const keys=Object.keys(homeProductViews),i=keys.indexOf(homeProductView);let next;if(event.key==='ArrowRight')next=keys[(i+1)%keys.length];else if(event.key==='ArrowLeft')next=keys[(i-1+keys.length)%keys.length];else if(event.key==='Home')next=keys[0];else if(event.key==='End')next=keys.at(-1);else return;event.preventDefault();setHomeProductView(next,true)}
 renderLanding=function(){
  return `${siteTop()}<main class="home-page" id="home-content">
- <section class="home-hero" aria-labelledby="home-title"><div class="home-hero-copy"><div class="eyebrow">YOUR WORK. YOUR PEOPLE. YOUR NEXT MOVE.</div><h1 id="home-title">THE PEOPLE<br>BEHIND<br><span class="red">THE WORK.</span></h1><h2>Your industry. Your network. Your workspace.</h2><p>The place for people in music, entertainment, sport, media and events to connect, showcase their work, build teams and find opportunities.</p><p class="home-detail">From the talent to the people making it happen behind the scenes.</p><div class="hero-actions"><a class="btn primary" href="/signup">TAP IN</a><a class="btn" href="#platform">EXPLORE THE PLATFORM</a></div></div>
- <div class="home-hero-product"><div class="home-screen home-hero-work"><div class="home-screen-top"><span>TAPPED IN / OFFICE</span><span>THE WORK BEHIND THE WORK</span></div>${homeImage('workspace','Actual Office task interface with sample project tasks and collaborators.',662,680,{eager:true})}</div><figure class="home-hero-profile">${homeImage('profile','Actual profile interface with illustrative roles and work history.',760,740)}<figcaption>YOUR WORK, IN ONE PLACE.</figcaption></figure><p class="home-preview-note">Real platform screens. Illustrative sample content.</p></div></section>
+ <section class="home-hero" aria-labelledby="home-title"><div class="home-hero-copy"><div class="eyebrow">YOUR WORK. YOUR PEOPLE. YOUR NEXT MOVE.</div><h1 id="home-title">WHO WORKED<br><span class="red">ON THAT?</span></h1><h2>Your work is already out there. Put your career in one place.</h2><p>Bring your releases, shoots, designs, shows and press together. Show what you did and credit the people who made it with you.</p><form class="first-work" onsubmit="beginFirstWork(event)"><label for="first-source">Original work link (optional)</label><input id="first-source" type="url" maxlength="2000" placeholder="Paste a song, shoot or article link"><div class="hero-actions"><button class="btn primary" type="submit">Add my first project</button><a class="btn" href="/feed">Explore the work</a></div></form></div>
+ <div class="home-hero-product"><div class="home-screen home-hero-work"><div class="home-screen-top"><span>TAPPED IN / CREDITS</span><span>WHO MADE IT</span></div>${homeImage('credits','Work credits showing who contributed to a live session.',710,760,{eager:true})}</div><figure class="home-hero-profile">${homeImage('profile','Actual profile interface with illustrative roles and work history.',760,740)}<figcaption>YOUR WORK, IN ONE PLACE.</figcaption></figure><p class="home-preview-note">Sample credits and profile screens.</p>${featuredPublicWork()}</div></section>
  <section class="home-intro home-section" aria-labelledby="home-industry"><div class="eyebrow">DIFFERENT ROLES. ONE INDUSTRY. ONE PLATFORM.</div><h2 id="home-industry">THE INDUSTRY MOVES<br>THROUGH PEOPLE.</h2><p>Every show, song, campaign, game and production takes a team.</p><div class="home-role-line" aria-label="People behind the work">${['Artists','Athletes','Creators','Managers','Producers','Photographers','Promoters','Brands','Crew'].map(r=>`<span>${r}</span>`).join('')}</div><p>TAPPED IN brings the people, the work and the opportunities together.</p></section>
  <section class="home-section home-product" id="platform" aria-labelledby="home-product-title"><div class="home-section-heading"><div class="eyebrow">SEE WHAT’S INSIDE</div><h2 id="home-product-title">MORE THAN A PROFILE.</h2><p class="home-subhead">YOUR WORK. YOUR PEOPLE. YOUR NEXT MOVE.</p></div><div class="home-product-tabs" role="tablist" aria-label="Explore platform views" onkeydown="homeProductKey(event)">${Object.entries(homeProductViews).map(([key,p])=>`<button type="button" role="tab" id="home-tab-${key}" aria-controls="home-product-panel" aria-selected="${homeProductView===key}" tabindex="${homeProductView===key?0:-1}" onclick="setHomeProductView('${key}')">${p.label}</button>`).join('')}</div><div class="home-product-panel" id="home-product-panel" role="tabpanel" aria-labelledby="home-tab-${homeProductView}" tabindex="0">${homeProductPanel(homeProductView)}</div></section>
  <section class="home-section home-credit-feature" aria-labelledby="home-credits-title"><figure class="home-screen">${homeImage('credits','Actual work-credit view listing an artist, a venue and their contributions to a sample live session.',710,760)}<figcaption>Work credits · illustrative sample content</figcaption></figure><div class="home-feature-copy"><div class="eyebrow">EVERY CONTRIBUTION COUNTS</div><h2 id="home-credits-title">GET CREDITED.</h2><p>Your work deserves recognition. Build a record of the projects you’ve worked on and the people you’ve worked with.</p><p class="home-detail">Link the original work. Name the contributors. Confirm the credit.</p><a class="text-btn" href="/signup">Put your part in the story</a></div></section>
@@ -31,7 +40,40 @@ renderLanding=function(){
  ['03','THE PEOPLE MAKING MOVES','Managers, agents, promoters, event organisers, venues and production teams.','brief'],
  ['04','THE PEOPLE MAKING THINGS HAPPEN','Brands, sponsors, agencies, media companies and industry businesses.','link']
  ].map(([n,title,copy,i])=>`<article><div class="home-audience-number"><span>${n}</span>${icon(i)}</div><h3>${title}</h3><p>${copy}</p></article>`).join('')}</div><p class="home-subhead">Whatever your role, there’s a place for you.</p></section>
- <section class="home-section home-how" aria-labelledby="home-how-title"><div class="eyebrow">FROM INTRODUCTION TO WHAT’S NEXT</div><h2 id="home-how-title">TAP IN. GET CONNECTED.<br>GET TO WORK.</h2><ol>${[['BUILD YOUR PROFILE','Tell the industry who you are, what you do and what you’ve worked on.'],['FIND YOUR PEOPLE','Connect with professionals, discover projects and grow your network.'],['MAKE YOUR NEXT MOVE','Collaborate, manage your work, build your credits and find opportunities.']].map(([title,copy],i)=>`<li><span class="home-step-number">0${i+1}</span><h3>${title}</h3><p>${copy}</p></li>`).join('')}</ol></section>
+ <section class="home-section home-how" aria-labelledby="home-how-title"><div class="eyebrow">FROM INTRODUCTION TO WHAT’S NEXT</div><h2 id="home-how-title">TAP IN. GET CONNECTED.<br>GET TO WORK.</h2><ol>${[['BUILD YOUR PROFILE','Start with one piece of work. Add the original link, the date and your role.'],['FIND YOUR PEOPLE','Connect with professionals, discover projects and grow your network.'],['MAKE YOUR NEXT MOVE','Collaborate, manage your work, build your credits and find opportunities.']].map(([title,copy],i)=>`<li><span class="home-step-number">0${i+1}</span><h3>${title}</h3><p>${copy}</p></li>`).join('')}</ol></section>
  <section class="home-section home-belief" aria-labelledby="home-belief-title"><div class="eyebrow">EVERY ROLE HAS A PART IN THE STORY</div><h2 id="home-belief-title">THE INDUSTRY IS BIGGER<br>THAN THE SPOTLIGHT.</h2><p>Behind every big moment are people whose work makes it possible.</p><p>Everyone who contributes deserves to be seen, connected and credited.</p><p class="home-subhead">That’s why we’re building TAPPED IN.</p><p>One place for the people, the work and everything that comes next.</p></section>
- <section class="home-section home-final" aria-labelledby="home-final-title"><div class="eyebrow">YOUR NEXT MOVE STARTS WITH YOUR PEOPLE</div><h2 id="home-final-title">YOU’RE IN THE INDUSTRY.<br>NOW GET TAPPED IN.</h2><p>Your next connection, collaboration or opportunity could start here.</p><a class="btn primary" href="/signup">TAP IN</a><p class="home-detail">Your people. Your work. Your next move.</p></section></main><footer class="site-footer"><span>TAPPED IN © 2026</span><span>The people behind the work.</span><a href="/login">Log in</a></footer>`;
+ <section class="home-section home-final" aria-labelledby="home-final-title"><div class="eyebrow">YOUR NEXT MOVE STARTS WITH YOUR PEOPLE</div><h2 id="home-final-title">YOU’RE IN THE INDUSTRY.<br>NOW GET TAPPED IN.</h2><p>Start with the project you want someone to find when they look you up.</p><a class="btn primary" href="/signup">Build my profile</a><p class="home-detail">Your people. Your work. Your next move.</p></section></main><footer class="site-footer"><span>TAPPED IN © 2026</span><span>The people behind the work.</span><a href="/login">Log in</a></footer>`;
 };
+
+const firstWorkKey='tappedin:first-work';
+function beginFirstWork(event) {
+ event.preventDefault();
+ const input=document.getElementById('first-source');
+ const source=input.value.trim();
+ if(source&&!safeUrl(source)) {
+   input.setCustomValidity('Enter a secure https:// link to the original work.');
+   input.reportValidity();
+   input.setCustomValidity('');
+   return;
+ }
+ if(account.profile&&fan()) return toast('An industry profile is needed to publish work.');
+ try { sessionStorage.setItem(firstWorkKey,source); }
+ catch { return toast('Allow storage in this tab to continue with your draft.'); }
+ if(account.profile) { nav('feed'); resumeFirstWork(); }
+ else location.assign(account.signedIn?'/join':'/signup');
+}
+function resumeFirstWork() {
+ if(route!=='app'||!account.profile||fan()) return;
+ let url;
+ try { url=sessionStorage.getItem(firstWorkKey); } catch { return; }
+ if(url===null) return;
+ startComposer('work');
+ if(url&&safeUrl(url)) {
+   const host=new URL(url).hostname.toLowerCase();
+   const services={'spotify.com':'Spotify','music.apple.com':'Apple Music','instagram.com':'Instagram','youtube.com':'YouTube','youtu.be':'YouTube','behance.net':'Behance','soundcloud.com':'SoundCloud','kick.com':'Kick'};
+   const match=Object.keys(services).find(domain=>host===domain||host.endsWith('.'+domain));
+   composerData.links=[{platform:services[match]||'Website',url}];
+   drawComposer();
+ }
+ sessionStorage.removeItem(firstWorkKey);
+}

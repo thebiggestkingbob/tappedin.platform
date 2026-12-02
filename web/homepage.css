@@ -14,3 +14,6 @@
 .home-page .text-btn,.home-page .btn,.site-top .site-links .btn{color:#a41627!important;background:transparent;border-color:var(--red)}
 .home-page .eyebrow,.home-page h3,.home-page .home-hero h2,.home-page .home-subhead,.home-page .home-product-tabs button,.home-page .home-step-number{color:#a41627!important}
 .home-page .btn:hover,.site-top .site-links .btn:hover{background:color-mix(in srgb,var(--red) 10%,transparent)}
+
+.first-work{max-width:32rem;margin-top:1.25rem}.first-work label{display:block;margin-bottom:.4rem}.first-work input{width:100%}.first-work .hero-actions{margin-top:.85rem}
+.featured-work{position:relative;margin-top:1rem;padding:1rem;background:var(--panel);border:1px solid var(--line);border-radius:12px}.featured-work h3{font-size:1rem;margin:0 0 .35rem}

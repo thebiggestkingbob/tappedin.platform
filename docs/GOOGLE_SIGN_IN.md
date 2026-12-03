@@ -1,0 +1,11 @@
+# Google sign-in release checklist
+
+Email/password, email confirmation and recovery stay available. Google is off by default and does not require a database migration. Configure Google credentials only in the intended Supabase project, not in the browser, GitHub or Vercel.
+
+1. In Google Cloud, create a Web application OAuth client for TAPPED IN with the intended consent-screen status. Its redirect URI is the production Supabase callback: https://dmlnbnsoeouufobvzkhb.supabase.co/auth/v1/callback. Confirm the exact URI shown by the production project's Google provider settings.
+2. In that Supabase project's Auth settings, enable Google with the web client ID/secret. Preserve the current Supabase Site URL and Resend settings used by email. Add the exact https://www.tappedin.co.za/auth/oauth/callback to Redirect URLs; do not add wildcard domains. The app uses that fixed callback without a query suffix. Vercel APP_URL must use the canonical HTTPS origin https://www.tappedin.co.za. Supabase handles the OAuth state, and its PKCE challenge binds the returned code to the initiating browser's short-lived HttpOnly verifier cookie.
+3. When both provider and redirect settings are verified, set TAPPEDIN_GOOGLE_OAUTH_ENABLED=true only on the intended Vercel environment and redeploy. For a separate staging Supabase project, use its specific provider callback, its own canonical HTTPS Site URL and APP_URL, and no production data.
+4. Verify an existing confirmed email/password account with the same verified Google address returns to its existing profile and still signs in with a password. Supabase handles the identity-linking decision; the application does not look up or merge profiles by email. Test a first Google sign-in with a new address, including Fan onboarding, a cancelled prompt, recovery email, and mobile. If the Google address is different, do not promise it will open the original TAPPED IN account.
+5. To hide Google and disable its TAPPED IN routes, unset the flag or set it to false and redeploy. This does not reset passwords, remove accounts, change profile IDs, or unlink existing identities.
+
+Supabase provider documentation: https://supabase.com/docs/guides/auth/social-login/auth-google and https://supabase.com/docs/guides/auth/auth-identity-linking.

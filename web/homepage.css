@@ -17,3 +17,19 @@
 
 .first-work{max-width:32rem;margin-top:1.25rem}.first-work label{display:block;margin-bottom:.4rem}.first-work input{width:100%}.first-work .hero-actions{margin-top:.85rem}
 .featured-work{position:relative;margin-top:1rem;padding:1rem;background:var(--panel);border:1px solid var(--line);border-radius:12px}.featured-work h3{font-size:1rem;margin:0 0 .35rem}
+
+
+/* Keep the public first screen focused; present product examples on scroll. */
+.home-page .home-hero{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 70px);min-height:calc(100svh - 70px);padding:clamp(34px,7vw,92px) 5vw;text-align:center}
+.home-page .home-hero-copy{width:100%;max-width:1100px}
+.home-page .home-hero h1{font-size:clamp(46px,10.8vw,156px);margin:0;line-height:.89}
+.home-page .home-hero p{max-width:34rem;margin:clamp(22px,4vw,44px) auto 0;font-size:clamp(16px,2vw,23px)}
+.home-page .home-hero .hero-actions{justify-content:center;margin-top:28px}
+.home-page .home-examples>p,.home-page .home-start>p{max-width:40rem}
+.home-page .home-how ol{margin-top:clamp(28px,6vw,55px)}
+.home-start{border-top:1px solid var(--home-border)}
+.first-work #first-source-hint{font-size:.88rem;margin:.6rem 0 0}
+.featured-work .text-btn{margin:.25rem .8rem .25rem 0}
+.featured-role{display:block;font-size:.75em}
+@media(max-width:780px){.home-page .home-hero{padding-inline:20px}.home-page .home-hero .hero-actions .btn{font-size:13px}.home-examples .home-hero-profile{display:block;position:static;width:min(100%,26rem);margin:18px auto 0}.home-examples .home-preview-note{position:static;margin-top:12px}}
+@media(max-width:360px){.home-page .home-hero h1{font-size:43px}}

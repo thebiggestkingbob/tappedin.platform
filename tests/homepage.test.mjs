@@ -30,7 +30,7 @@ test('all desktop and mobile screenshot assets exist and stay within a small pag
 test('public preview rendering makes no API requests and assigns no account/member state',()=>{
  assert.ok(!/\b(fetch|api|applyBootstrap|demoMode|sessionCookies)\s*\(/.test(source));
  assert.ok(!/\b(account|state|route|view)\s*=(?!=)/.test(source));
- const html=render();assert.ok(html.includes('loading="lazy"'));assert.ok(html.includes('fetchpriority="high"'));assert.ok(html.includes('width="710" height="760"'));
+ const html=render();assert.ok(html.includes('loading="lazy"'));assert.ok(!html.includes('fetchpriority="high"'));assert.ok(html.includes('width="710" height="760"'));
 });
 
 test('current preview captures are high-resolution lossless images with accurate reserved dimensions',()=>{
@@ -46,6 +46,23 @@ test('featured work exposes a real source and the credited person on a populated
  vm.runInContext(source,context);
  const html=vm.runInContext('featuredPublicWork()',context);
  assert.ok(html.includes('href="/post/work-1"'));
- assert.ok(html.includes('Camera · Studio'));
+ assert.match(html, /View credits/);
+ assert.match(html, /View profile · Studio/);
+ assert.match(html, /featured-role">Camera/);
  assert.ok(html.includes("openProfile('crew')"));
+});
+
+test('first screen is focused and explains the journey before examples and the link field',()=>{
+ const html=render();
+ const hero=html.slice(html.indexOf('<section class="home-hero"'),html.indexOf('</section>'));
+ assert.match(hero,/WHO WORKED/);
+ assert.equal((hero.match(/<a /g)||[]).length,1);
+ assert.match(hero,/<a[^>]+href="\/feed">Explore the work<\/a>/);
+ assert.doesNotMatch(hero,/<form|<img|<picture|home-hero-product/);
+ const how=html.indexOf('id="how-it-works"');
+ assert.ok(how>html.indexOf('id="home-title"')&&how<html.indexOf('id="home-examples-title"'));
+ assert.match(html,/Discover the work[\s\S]*See who made it[\s\S]*Connect/);
+ assert.match(html,/Add a link to your work/);
+ assert.match(html,/Instagram, YouTube, Spotify or another site/);
+ assert.doesNotMatch(html,/Original work link \(optional\)/);
 });

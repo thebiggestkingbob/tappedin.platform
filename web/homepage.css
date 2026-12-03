@@ -33,3 +33,18 @@
 .featured-role{display:block;font-size:.75em}
 @media(max-width:780px){.home-page .home-hero{padding-inline:20px}.home-page .home-hero .hero-actions .btn{font-size:13px}.home-examples .home-hero-profile{display:block;position:static;width:min(100%,26rem);margin:18px auto 0}.home-examples .home-preview-note{position:static;margin-top:12px}}
 @media(max-width:360px){.home-page .home-hero h1{font-size:43px}}
+/* Public walkthrough and manual product carousel. */
+.home-page .home-how ol{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,3vw,48px)}
+.home-journey{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:36px 0 25px;padding:0;gap:15px}
+.home-journey li{min-width:0;border:1px solid var(--home-border);padding:clamp(18px,3vw,36px)}
+.home-journey h3{margin:14px 0 8px}
+.home-journey p{margin-bottom:0}
+.home-journey-link{text-decoration:underline;text-underline-offset:.25em}
+.home-showcase-message{font-size:clamp(16px,2vw,22px);line-height:1.5;margin-top:20px}
+.home-carousel-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin:24px 0 14px}
+.home-carousel-controls .btn{min-height:44px;white-space:nowrap}
+.home-carousel-controls span{text-align:center;font-size:.9rem}
+.home-product-tabs button:focus-visible,.home-carousel-controls button:focus-visible,.site-footer a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.site-footer .footer-credit a{text-decoration:underline;text-underline-offset:.25em}
+@media(max-width:930px){.home-page .home-how ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.home-page .home-how ol,.home-journey{grid-template-columns:1fr}.home-carousel-controls .btn{padding-inline:9px}.home-carousel-controls span{font-size:.75rem}}
